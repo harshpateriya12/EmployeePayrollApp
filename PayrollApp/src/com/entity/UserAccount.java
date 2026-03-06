@@ -1,16 +1,19 @@
 package com.entity;
 
-public class UserAccount {
-    private String username;
-    private String password;
+import com.util.PasswordUtil;
 
-    public UserAccount(String username, String password) {
+public abstract class UserAccount {
+    protected String username;
+    protected String passwordHash;
+    protected String role;
+
+    public UserAccount(String username, String password, String role) {
         this.username = username;
-        this.password = password;
+        this.passwordHash = PasswordUtil.hash(password);
+        this.role = role;
     }
 
-    @Override
-    public String toString() {
-        return "Username: " + username;
-    }
+    public abstract boolean authenticate(String username, String password);
+    public String getRole() { return role; }
+    public String getUsername() { return username; }
 }
