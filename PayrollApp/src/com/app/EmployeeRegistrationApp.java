@@ -1,7 +1,7 @@
 package com.app;
 
 import com.entity.*;
-import com.service.Validator;
+import com.service.*;
 import com.auth.*;
 import com.exception.ValidationException;
 import java.util.Scanner;
@@ -10,46 +10,51 @@ public class EmployeeRegistrationApp {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         AuthenticationService authService = new AuthenticationService();
+        PayrollService payrollService = new PayrollService();
 
-       
         try {
-            System.out.print("Enter Employee ID (EMP-XXXX): ");
+            //REGISTRATION
+            
+            System.out.print("Enter ID (EMP-XXXX): ");
             String id = sc.nextLine();
             Validator.validateEmpId(id);
-
             System.out.print("Enter Name: ");
             String name = sc.nextLine();
-
-            System.out.print("Create Username: ");
-            String uname = sc.nextLine();
-            System.out.print("Create Password: ");
+            System.out.print("Set Password: ");
             String pass = sc.nextLine();
 
-            // Creating Objects
-            RegularEmployee newUser = new RegularEmployee(uname, pass);
-            Employee emp = new Employee(id, name, newUser);
-            
-            // Saving to Database
-            authService.registerNewUser(newUser);
-            System.out.println("Registration Complete for: " + emp);
+            RegularEmployee userAcc = new RegularEmployee(name, pass);
+            Employee emp = new Employee(id, name, userAcc);
+            authService.registerNewUser(userAcc);
 
-           
-            System.out.print("Enter Username to Login: ");
-            String loginUname = sc.nextLine();
-            System.out.print("Enter Password: ");
-            String loginPass = sc.nextLine();
+            // LOGIN
+            System.out.println("LOGIN");
+            System.out.print("Username: ");
+            String u = sc.nextLine();
+            System.out.print("Password: ");
+            String p = sc.nextLine();
 
-            Session session = authService.login(loginUname, loginPass);
+            Session session = authService.login(u, p);
+            if (session == null) return;
 
-            if (session != null) {
-                System.out.println("Accessing Dashboard...");
-                System.out.println("Welcome, " + loginUname );
-            } else {
-                System.out.println("Login Failed. Invalid credentials.");
-            }
+            // USE CASE 3: PAYSLIP GENERATION 
+            System.out.println("PAYSLIP GENERATION");
+            System.out.print("Enter Month (e.g., March 2026): ");
+            String month = sc.nextLine();
+            System.out.print("Basic Salary: ");
+            double basic = sc.nextDouble();
+            System.out.print("HRA: ");
+            double hra = sc.nextDouble();
+            System.out.print("DA: ");
+            double da = sc.nextDouble();
+            System.out.print("Allowances: ");
+            double allow = sc.nextDouble();
+
+            PaySlip payslip = payrollService.generatePayslip(emp, month, basic, hra, da, allow);
+            System.out.println(payslip);
 
         } catch (ValidationException e) {
-            System.out.println("Validation Error: " + e.getMessage());
+            System.out.println("Error: " + e.getMessage());
         } finally {
             sc.close();
         }

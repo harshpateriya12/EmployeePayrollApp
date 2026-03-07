@@ -10,6 +10,8 @@ public class Employee {
         this.name = name;
         this.userAccount = userAccount;
     }
+    public String getName() { return name; }
+    public String getEmpId() { return empId; }
 
     @Override
     public String toString() {
