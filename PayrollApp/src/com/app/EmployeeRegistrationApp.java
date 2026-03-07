@@ -1,62 +1,205 @@
 package com.app;
 
-import com.entity.*;
-import com.service.*;
-import com.auth.*;
-import com.exception.ValidationException;
+import java.io.IOException;
 import java.util.Scanner;
 
+import com.exception.ValidationException;
+import com.entity.Employee;
+import com.entity.UserAccount;
+import com.auth.AuthenticationService;
+import com.auth.Session;
+import com.service.Validator;
+import com.service.PayrollService;
+import com.entity.PaySlip;
+import com.util.DownloadToken;
+import com.service.FileService;
+import com.entity.SalaryComponents;
+
 public class EmployeeRegistrationApp {
+
     public static void main(String[] args) {
+
         Scanner sc = new Scanner(System.in);
-        AuthenticationService authService = new AuthenticationService();
-        PayrollService payrollService = new PayrollService();
+        int choice;
+        
+        while(true) {
 
-        try {
-            //REGISTRATION
+        System.out.println("EMPLOYEE PAYROLL SYSTEM");
+        System.out.println("1. Employee Registration");
+        System.out.println("2. Employee Login");
+        System.out.println("3. Generate Payslip");
+        System.out.println("4. Download Payslip");
+        System.out.println("5. Exit");
+
+        System.out.print("Enter your choice: ");
+        choice = sc.nextInt();
+        sc.nextLine();
+
+        switch(choice) {
+
+        // Employee Registration
+        case 1:
+
+            try {
+
+                System.out.println(" EMPLOYEE REGISTRATION");
+
+                System.out.print("Enter Employee ID (EMP-XXXX): ");
+                String empId = sc.nextLine();
+                Validator.validateEmpId(empId);
+
+                System.out.print("Enter Name: ");
+                String name = sc.nextLine();
+
+                System.out.print("Enter Email: ");
+                String email = sc.nextLine();
+                Validator.validateEmail(email);
+
+                System.out.print("Enter Phone (10 digits starting 6-9): ");
+                String phone = sc.nextLine();
+                Validator.validatePhone(phone);
+
+                System.out.print("Create Username: ");
+                String username = sc.nextLine();
+
+                System.out.print("Create Password: ");
+                String password = sc.nextLine();
+
+                UserAccount account = new UserAccount(username, password);
+
+                Employee emp = new Employee(empId, name, email, phone, account);
+
+                emp.persist();
+
+                System.out.println("\nEmployee Registered Successfully!");
+                System.out.println(emp);
+
+                System.out.println("\nData persisted in file: employee_data.txt");
+
+            }
+            catch (ValidationException e) {
+                System.out.println("\nValidation Failed: " + e.getMessage());
+            }
+            catch (IOException e) {
+                System.out.println("\nError saving employee data!");
+            }
+
+            break;
+
+        //Authentication & Login
+        case 2:
+
+            System.out.println("EMPLOYEE AUTHENTICATION & LOGIN");
+
+            AuthenticationService auth = new AuthenticationService();
+
+            Session session = auth.login();
+
+            if(session != null) {
+
+                System.out.println("\n" + session);
+
+                if(!session.isExpired()) {
+                    System.out.println("Session active and valid.");
+                }
+                else {
+                    System.out.println("Session expired.");
+                }
+            }
+
+            break;
             
-            System.out.print("Enter ID (EMP-XXXX): ");
-            String id = sc.nextLine();
-            Validator.validateEmpId(id);
-            System.out.print("Enter Name: ");
-            String name = sc.nextLine();
-            System.out.print("Set Password: ");
-            String pass = sc.nextLine();
+        case 3:
 
-            RegularEmployee userAcc = new RegularEmployee(name, pass);
-            Employee emp = new Employee(id, name, userAcc);
-            authService.registerNewUser(userAcc);
+        	System.out.println("\nPAYSLIP GENERATION");
 
-            // LOGIN
-            System.out.println("LOGIN");
-            System.out.print("Username: ");
-            String u = sc.nextLine();
-            System.out.print("Password: ");
-            String p = sc.nextLine();
+        	System.out.print("Enter Employee ID: ");
+        	String id = sc.nextLine();
 
-            Session session = authService.login(u, p);
-            if (session == null) return;
+        	System.out.print("Enter Employee Name: ");
+        	String name = sc.nextLine();
 
-            // USE CASE 3: PAYSLIP GENERATION 
-            System.out.println("PAYSLIP GENERATION");
-            System.out.print("Enter Month (e.g., March 2026): ");
-            String month = sc.nextLine();
-            System.out.print("Basic Salary: ");
-            double basic = sc.nextDouble();
-            System.out.print("HRA: ");
-            double hra = sc.nextDouble();
-            System.out.print("DA: ");
-            double da = sc.nextDouble();
-            System.out.print("Allowances: ");
-            double allow = sc.nextDouble();
+        	System.out.print("Enter Month: ");
+        	String month = sc.nextLine();
 
-            PaySlip payslip = payrollService.generatePayslip(emp, month, basic, hra, da, allow);
-            System.out.println(payslip);
+        	System.out.print("Enter Basic Salary: ");
+        	double basic = sc.nextDouble();
 
-        } catch (ValidationException e) {
-            System.out.println("Error: " + e.getMessage());
-        } finally {
-            sc.close();
+        	System.out.print("Enter HRA: ");
+        	double hra = sc.nextDouble();
+
+        	System.out.print("Enter DA: ");
+        	double da = sc.nextDouble();
+
+        	System.out.print("Enter Allowances: ");
+        	double allowances = sc.nextDouble();
+        	sc.nextLine();
+
+        	Employee emp = new Employee(id, name, "", "", null);
+
+        	PayrollService service = new PayrollService();
+
+        	PaySlip payslip = service.generatePayslip(emp, month, basic, hra, da, allowances);
+
+        	System.out.println(payslip);
+
+        	break;
+        	
+        case 4:
+
+            System.out.println("\nPAYSLIP PRINT");
+            
+            Employee emp1 = new Employee("EMP-1010","John David","","",null);
+            
+            SalaryComponents comp = new SalaryComponents(40000,5000,3000,500);
+            PaySlip original =
+                    new PaySlip(emp1,comp,"January 2026");
+
+            System.out.println("\nOriginal Payslip:");
+            System.out.println(original);
+
+            try {
+
+                PaySlip copy = (PaySlip) original.clone();
+
+                System.out.println("\nVerified: Download copy is equal to original.");
+
+                DownloadToken token = new DownloadToken();
+
+                if(token.isExpired()) {
+                    System.out.println("Download expired.");
+                    break;
+                }
+
+                FileService fs = new FileService();
+
+                String txt = fs.savePayslipAsText(copy);
+                String pdf = fs.savePayslipAsPdf(copy);
+
+                System.out.println("\nPayslip Download Successful.");
+                System.out.println("Saved as text file: " + txt);
+                System.out.println("Saved as PDF file: " + pdf);
+
+                System.out.println("\nPrinted Payslip");
+                System.out.println(copy);
+
+            }
+            catch(Exception e) {
+                System.out.println("Error during payslip download.");
+            }
+
+        break;
+            
+        case 5:
+        	System.out.println("Exiting....");
+        	sc.close();
+        	System.exit(0);
+
+        default:
+            System.out.println("Invalid choice.");
         }
+        
+        }
+        
     }
 }

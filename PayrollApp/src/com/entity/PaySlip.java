@@ -1,8 +1,9 @@
 package com.entity;
 
-public class PaySlip {
-    private Employee employee; // Aggregation
-    private SalaryComponents components; // Composition
+public final class PaySlip implements Cloneable{
+
+    private Employee employee;              // Aggregation
+    private SalaryComponents components;    // Composition
     private String month;
 
     public PaySlip(Employee employee, SalaryComponents components, String month) {
@@ -10,22 +11,52 @@ public class PaySlip {
         this.components = components;
         this.month = month;
     }
+    
+    public Employee getEmployee() {
+    	return employee;
+    }
+    
+    public SalaryComponents getComponents() {
+    	return components;
+    }
+    
+    public String getMonth() {
+    	return month;
+    }
 
     @Override
     public String toString() {
-        return "\nPAYSLIP\n" +
-               "Month        : " + month + "\n" +
-               "Employee ID  : " + employee.getEmpId() + "\n" +
-               "Employee Name: " + employee.getName() + "\n" +
-               "Earnings\n" +
-               "Basic Salary : " + components.basicSalary + "\n" +
-               "HRA          : " + components.hra + "\n" +
-               "DA           : " + components.da + "\n" +
-               "Allowances   : " + components.allowances + "\n" +
-               "Deductions\n" +
-               "PF           : " + components.pf + "\n" +
-               "Tax          : " + components.tax + "\n" +
-               "Net Pay      : " + components.netPay + "\n";
-               
+
+        return "\n========== PAYSLIP ==========\n"
+                + "Month        : " + month + "\n"
+                + "Employee ID  : " + employee.getEmpId() + "\n"
+                + "Employee Name: " + employee.getName() + "\n\n"
+
+                + "---- Earnings ----\n"
+                + "Basic Salary : " + components.basicSalary + "\n"
+                + "HRA          : " + components.hra + "\n"
+                + "DA           : " + components.da + "\n"
+                + "Allowances   : " + components.allowances + "\n\n"
+
+                + "---- Deductions ----\n"
+                + "PF           : " + components.pf + "\n"
+                + "Tax          : " + components.tax + "\n\n"
+
+                + "Net Pay      : " + components.netPay + "\n"
+                + "==============================\n";
+    }
+    
+    @Override
+    public Object clone() {
+    	
+    	SalaryComponents compCopy = new SalaryComponents(components.basicSalary,components.hra,components.da,components.allowances);
+    	
+    	return new PaySlip(employee,compCopy,month);
     }
 }
+
+
+
+
+
+

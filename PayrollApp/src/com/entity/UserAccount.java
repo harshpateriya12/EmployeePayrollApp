@@ -2,18 +2,22 @@ package com.entity;
 
 import com.util.PasswordUtil;
 
-public abstract class UserAccount {
-    protected String username;
-    protected String passwordHash;
-    protected String role;
+public class UserAccount {
 
-    public UserAccount(String username, String password, String role) {
+    private String username;
+    private String passwordHash;
+
+    public UserAccount(String username, String password) {
+
         this.username = username;
         this.passwordHash = PasswordUtil.hash(password);
-        this.role = role;
     }
 
-    public abstract boolean authenticate(String username, String password);
-    public String getRole() { return role; }
-    public String getUsername() { return username; }
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
 }
