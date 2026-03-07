@@ -2,6 +2,7 @@ package com.app;
 
 import java.io.IOException;
 import java.util.Scanner;
+import java.util.ArrayList;
 
 import com.exception.ValidationException;
 import com.entity.Employee;
@@ -14,10 +15,15 @@ import com.entity.PaySlip;
 import com.util.DownloadToken;
 import com.service.FileService;
 import com.entity.SalaryComponents;
+import com.DashBoard.DashBoard;
+import com.DashBoard.DashBoardFactory;
 
 public class EmployeeRegistrationApp {
+	static ArrayList<PaySlip>allPayslips = new ArrayList<>();
 
     public static void main(String[] args) {
+    	
+    	
 
         Scanner sc = new Scanner(System.in);
         int choice;
@@ -29,7 +35,8 @@ public class EmployeeRegistrationApp {
         System.out.println("2. Employee Login");
         System.out.println("3. Generate Payslip");
         System.out.println("4. Download Payslip");
-        System.out.println("5. Exit");
+        System.out.println("5. Dashboard Display");
+        System.out.println("6. Exit");
 
         System.out.print("Enter your choice: ");
         choice = sc.nextInt();
@@ -37,12 +44,12 @@ public class EmployeeRegistrationApp {
 
         switch(choice) {
 
-        // Employee Registration
+        // ===== UC1 : Employee Registration =====
         case 1:
 
             try {
 
-                System.out.println(" EMPLOYEE REGISTRATION");
+                System.out.println("\nUSE CASE 1: EMPLOYEE REGISTRATION");
 
                 System.out.print("Enter Employee ID (EMP-XXXX): ");
                 String empId = sc.nextLine();
@@ -86,10 +93,10 @@ public class EmployeeRegistrationApp {
 
             break;
 
-        //Authentication & Login
+        // ===== UC2 : Authentication & Login =====
         case 2:
 
-            System.out.println("EMPLOYEE AUTHENTICATION & LOGIN");
+            System.out.println("\nEMPLOYEE AUTHENTICATION & LOGIN");
 
             AuthenticationService auth = new AuthenticationService();
 
@@ -111,7 +118,7 @@ public class EmployeeRegistrationApp {
             
         case 3:
 
-        	System.out.println("\nPAYSLIP GENERATION");
+        	System.out.println("\nUSE CASE 3 : PAYSLIP GENERATION");
 
         	System.out.print("Enter Employee ID: ");
         	String id = sc.nextLine();
@@ -142,6 +149,8 @@ public class EmployeeRegistrationApp {
         	PaySlip payslip = service.generatePayslip(emp, month, basic, hra, da, allowances);
 
         	System.out.println(payslip);
+        	
+        	allPayslips.add(payslip);
 
         	break;
         	
@@ -151,9 +160,14 @@ public class EmployeeRegistrationApp {
             
             Employee emp1 = new Employee("EMP-1010","John David","","",null);
             
+            
             SalaryComponents comp = new SalaryComponents(40000,5000,3000,500);
+            if(allPayslips.isEmpty()) {
+            	System.out.println("No Payslips Generated yet");
+            	break;
+            }
             PaySlip original =
-                    new PaySlip(emp1,comp,"January 2026");
+                    allPayslips.get(allPayslips.size()-1);
 
             System.out.println("\nOriginal Payslip:");
             System.out.println(original);
@@ -180,7 +194,7 @@ public class EmployeeRegistrationApp {
                 System.out.println("Saved as text file: " + txt);
                 System.out.println("Saved as PDF file: " + pdf);
 
-                System.out.println("\nPrinted Payslip");
+                System.out.println("\n-Printed Payslip -");
                 System.out.println(copy);
 
             }
@@ -189,8 +203,31 @@ public class EmployeeRegistrationApp {
             }
 
         break;
-            
+        
         case 5:
+
+            System.out.println("\n DASHBOARD DISPLAY");
+            
+            Employee emp2 = new Employee("EMP-0001","Akshat","","",null);
+            
+            SalaryComponents comp1 = new SalaryComponents(30000,5000,2000,1000);
+
+            if(allPayslips.isEmpty()) {
+            	System.out.println("No Payslips Generated yet");
+            	break;
+            }
+           
+
+            System.out.print("Enter Role (EMPLOYEE / MANAGER) : ");
+            String role = sc.next();
+
+            DashBoard dashboard = DashBoardFactory.getDashboard(role);
+
+            dashboard.display(allPayslips, emp2);
+
+            break;
+            
+        case 6:
         	System.out.println("Exiting....");
         	sc.close();
         	System.exit(0);
