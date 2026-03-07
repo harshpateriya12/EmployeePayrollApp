@@ -1,30 +1,56 @@
-//For Validating Email,Phone and EmpId of the User,if entered correctly
-
 package com.service;
 
-import com.exception.ValidationException;
 import java.util.regex.Pattern;
+
+import com.exception.EmailValidationException;
+import com.exception.PhoneValidationException;
+import com.exception.PasswordValidationException;
+import com.exception.EmployeeIdValidationException;
 
 public class Validator {
 
-    public static void validateEmail(String email) throws ValidationException {
-        String emailRegex = "^[A-Za-z0-9+_.-]+@(.+)$";
-        if (!Pattern.matches(emailRegex, email)) {
-            throw new ValidationException("Invalid Email Format!");
+    private static String sanitize(String input) {
+        return input.trim();
+    }
+
+    public static void validateEmail(String email) throws EmailValidationException {
+
+        email = sanitize(email);
+
+        String pattern = "^[A-Za-z0-9+_.-]+@(.+)$";
+
+        if(!Pattern.matches(pattern, email)) {
+            throw new EmailValidationException("Invalid Email Format");
         }
     }
 
-    public static void validatePhone(String phone) throws ValidationException {
-        // Starts with 6-9 and is exactly 10 digits
-        if (!Pattern.matches("[6-9][0-9]{9}", phone)) {
-            throw new ValidationException("Phone number must be 10 digits starting with 6, 7, 8, or 9.");
+    public static void validatePhone(String phone) throws PhoneValidationException {
+
+        phone = sanitize(phone);
+
+        if(!phone.matches("[0-9]{10}")) {
+            throw new PhoneValidationException("Phone must be 10 digits");
         }
     }
 
-    public static void validateEmpId(String empId) throws ValidationException {
-        // Format: EMP-XXXX (where X is a digit)
-        if (!Pattern.matches("EMP-\\d{4}", empId)) {
-            throw new ValidationException("Employee ID must follow format EMP-XXXX.");
+    public static void validatePassword(String password) throws PasswordValidationException {
+
+        password = sanitize(password);
+
+        String pattern = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@$!%*?&]).{8,}$";
+
+        if(!Pattern.matches(pattern, password)) {
+            throw new PasswordValidationException(
+                    "Password must contain uppercase, lowercase, number and special character");
+        }
+    }
+
+    public static void validateEmployeeId(String empId) throws EmployeeIdValidationException {
+
+        empId = sanitize(empId);
+
+        if(!empId.matches("EMP-[0-9]{4}")) {
+            throw new EmployeeIdValidationException("Employee ID must be in format EMP-XXXX");
         }
     }
 }

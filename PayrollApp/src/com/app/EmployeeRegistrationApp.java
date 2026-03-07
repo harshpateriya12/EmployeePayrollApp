@@ -18,6 +18,7 @@ import com.entity.SalaryComponents;
 import com.DashBoard.DashBoard;
 import com.DashBoard.DashBoardFactory;
 
+
 public class EmployeeRegistrationApp {
 	static ArrayList<PaySlip>allPayslips = new ArrayList<>();
 
@@ -36,7 +37,8 @@ public class EmployeeRegistrationApp {
         System.out.println("3. Generate Payslip");
         System.out.println("4. Download Payslip");
         System.out.println("5. Dashboard Display");
-        System.out.println("6. Exit");
+        System.out.println("6. Input Validation");
+        System.out.println("7. Exit");
 
         System.out.print("Enter your choice: ");
         choice = sc.nextInt();
@@ -49,11 +51,11 @@ public class EmployeeRegistrationApp {
 
             try {
 
-                System.out.println("\nUSE CASE 1: EMPLOYEE REGISTRATION");
+                System.out.println("\nEMPLOYEE REGISTRATION");
 
                 System.out.print("Enter Employee ID (EMP-XXXX): ");
                 String empId = sc.nextLine();
-                Validator.validateEmpId(empId);
+                Validator.validateEmployeeId(empId);
 
                 System.out.print("Enter Name: ");
                 String name = sc.nextLine();
@@ -118,7 +120,7 @@ public class EmployeeRegistrationApp {
             
         case 3:
 
-        	System.out.println("\nUSE CASE 3 : PAYSLIP GENERATION");
+        	System.out.println("\n PAYSLIP GENERATION");
 
         	System.out.print("Enter Employee ID: ");
         	String id = sc.nextLine();
@@ -194,7 +196,7 @@ public class EmployeeRegistrationApp {
                 System.out.println("Saved as text file: " + txt);
                 System.out.println("Saved as PDF file: " + pdf);
 
-                System.out.println("\n-Printed Payslip -");
+                System.out.println("\nPrinted Payslip");
                 System.out.println(copy);
 
             }
@@ -206,7 +208,7 @@ public class EmployeeRegistrationApp {
         
         case 5:
 
-            System.out.println("\n DASHBOARD DISPLAY");
+            System.out.println("\nDASHBOARD DISPLAY");
             
             Employee emp2 = new Employee("EMP-0001","Akshat","","",null);
             
@@ -228,6 +230,40 @@ public class EmployeeRegistrationApp {
             break;
             
         case 6:
+
+            System.out.println("\n=== USE CASE 6 : INPUT VALIDATION ===");
+
+            try {
+
+                System.out.print("Enter Employee ID (EMP-XXXX): ");
+                String empId = sc.nextLine();
+                Validator.validateEmployeeId(empId);
+
+                System.out.print("Enter Email: ");
+                String email = sc.nextLine();
+                Validator.validateEmail(email);
+
+                System.out.print("Enter Phone Number: ");
+                String phone = sc.nextLine();
+                Validator.validatePhone(phone);
+
+                System.out.print("Create Password: ");
+                String password = sc.nextLine();
+                Validator.validatePassword(password);
+
+                System.out.println("\nAll inputs are VALID. Registration/Login can proceed.");
+
+            }
+            catch (ValidationException ex) {
+
+                System.out.println("\nValidation Failed:");
+                System.out.println(ex.getMessage());
+
+            }
+
+            break;
+            
+        case 7:
         	System.out.println("Exiting....");
         	sc.close();
         	System.exit(0);
